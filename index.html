@@ -663,6 +663,53 @@
   })();
 </script>
 
+<footer>
+  <div class="footer-logo">
+    <img src="assets/everloom_labs_transparent.svg" alt="" class="footer-logo-img" />
+    Everloom<span> Labs</span>
+  </div>
+  <div class="footer-copy">&copy; 2026 Everloom Labs. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#process">Process</a>
+    <a href="#contact">Contact</a>
+    <a href="mailto:everloomlabs@gmail.com">everloomlabs@gmail.com</a>
+  </div>
+</footer>
+<div id="toast">Message sent — we'll be in touch shortly.</div>
+
+<div id="chatbot">
+  <button id="chat-launcher" aria-label="Open chat" aria-expanded="false">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.75" transform="rotate(20 20 20)"/>
+      <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" transform="rotate(90 20 20)"/>
+      <circle cx="20" cy="20" r="2.6" fill="currentColor"/>
+    </svg>
+    <span class="chat-launcher-badge" id="chat-badge"></span>
+  </button>
+
+  <div id="chat-panel" role="dialog" aria-label="Everloom Labs chat">
+    <div class="chat-header">
+      <div class="chat-avatar">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="#c4a4ee" stroke-width="1.4" opacity="0.75" transform="rotate(20 20 20)"/>
+          <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="#9b6fd4" stroke-width="1.4" opacity="0.6" transform="rotate(90 20 20)"/>
+          <circle cx="20" cy="20" r="2.6" fill="#9b6fd4"/>
+        </svg>
+      </div>
+      <div class="chat-header-text">
+        <div class="chat-title">Everloom Guide</div>
+        <div class="chat-status"><span class="chat-status-dot"></span>Online</div>
+      </div>
+      <button class="chat-close" id="chat-close" aria-label="Close chat">&times;</button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chat-footer">
+      <a href="#contact" id="chat-cta">Have another question? Talk to us &rarr;</a>
+    </div>
+  </div>
+</div>
+
 <script>
   // Chat-widget guide — same six fixed Q&A pairs the old FAQ section had,
   // presented as a conversation: typing indicator, staggered bubbles, a
@@ -786,53 +833,6 @@
     cta.addEventListener('click', closePanel);
   })();
 </script>
-
-<footer>
-  <div class="footer-logo">
-    <img src="assets/everloom_labs_transparent.svg" alt="" class="footer-logo-img" />
-    Everloom<span> Labs</span>
-  </div>
-  <div class="footer-copy">&copy; 2026 Everloom Labs. All rights reserved.</div>
-  <div class="footer-links">
-    <a href="#services">Services</a>
-    <a href="#process">Process</a>
-    <a href="#contact">Contact</a>
-    <a href="mailto:everloomlabs@gmail.com">everloomlabs@gmail.com</a>
-  </div>
-</footer>
-<div id="toast">Message sent — we'll be in touch shortly.</div>
-
-<div id="chatbot">
-  <button id="chat-launcher" aria-label="Open chat" aria-expanded="false">
-    <svg viewBox="0 0 40 40" aria-hidden="true">
-      <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.75" transform="rotate(20 20 20)"/>
-      <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" transform="rotate(90 20 20)"/>
-      <circle cx="20" cy="20" r="2.6" fill="currentColor"/>
-    </svg>
-    <span class="chat-launcher-badge" id="chat-badge"></span>
-  </button>
-
-  <div id="chat-panel" role="dialog" aria-label="Everloom Labs chat">
-    <div class="chat-header">
-      <div class="chat-avatar">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="#c4a4ee" stroke-width="1.4" opacity="0.75" transform="rotate(20 20 20)"/>
-          <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="#9b6fd4" stroke-width="1.4" opacity="0.6" transform="rotate(90 20 20)"/>
-          <circle cx="20" cy="20" r="2.6" fill="#9b6fd4"/>
-        </svg>
-      </div>
-      <div class="chat-header-text">
-        <div class="chat-title">Everloom Guide</div>
-        <div class="chat-status"><span class="chat-status-dot"></span>Online</div>
-      </div>
-      <button class="chat-close" id="chat-close" aria-label="Close chat">&times;</button>
-    </div>
-    <div class="chat-body" id="chat-body"></div>
-    <div class="chat-footer">
-      <a href="#contact" id="chat-cta">Have another question? Talk to us &rarr;</a>
-    </div>
-  </div>
-</div>
 
 <script>
 window.EL_SERVICES = [
