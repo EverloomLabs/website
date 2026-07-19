@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Everloom Labs — AI Growth Agency</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -213,6 +215,10 @@
   .why-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; margin-top: 2.75rem; }
   .stat-block { border-top: 1px solid var(--border-subtle); padding-top: 0.9rem; }
   .stat-num { font-family: var(--font-display); font-size: 2.6rem; font-weight: 300; color: var(--amethyst-light); line-height: 1; font-variant-numeric: tabular-nums; opacity: 0; transform: scale(0.85); transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+  .stat-block:nth-child(1) .stat-num { transition-delay: 0s; }
+  .stat-block:nth-child(2) .stat-num { transition-delay: .08s; }
+  .stat-block:nth-child(3) .stat-num { transition-delay: .16s; }
+  .stat-block:nth-child(4) .stat-num { transition-delay: .24s; }
   .stat-num.in-view { opacity: 1; transform: scale(1); }
   .stat-label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.03em; color: var(--text-muted); margin-top: 0.45rem; }
   .why-list { list-style: none; display: flex; flex-direction: column; gap: 1.1rem; }
@@ -700,17 +706,21 @@ window.EL_SERVICES = [
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         var el = entry.target;
+        var delay = Array.prototype.indexOf.call(stats, el) * 80;
         el.classList.add('in-view');
         var target = parseFloat(el.dataset.target);
         if (!isNaN(target)) {
           var suffix = el.dataset.suffix || '';
-          var t0 = performance.now(), dur = 1100;
-          (function step(now) {
-            var k = Math.min(1, (now - t0) / dur);
-            var eased = 1 - Math.pow(1 - k, 3);
-            el.textContent = Math.round(target * eased) + suffix;
-            if (k < 1) requestAnimationFrame(step);
-          })(t0);
+          var dur = 1100;
+          setTimeout(function () {
+            var t0 = performance.now();
+            (function step(now) {
+              var k = Math.min(1, (now - t0) / dur);
+              var eased = 1 - Math.pow(1 - k, 3);
+              el.textContent = Math.round(target * eased) + suffix;
+              if (k < 1) requestAnimationFrame(step);
+            })(t0);
+          }, delay);
         }
         statIo.unobserve(el);
       });
@@ -802,6 +812,7 @@ window.EL_SERVICES = [
 
   /* ---------- custom cursor + trail + magnetic buttons (single rAF loop) ---------- */
   if (interactive) {
+    var orbitsEl = document.getElementById('orbits');
     var dot = document.getElementById('cursor-dot');
     var ring = document.getElementById('cursor-ring');
     var trailCount = 6;
@@ -815,7 +826,30 @@ window.EL_SERVICES = [
     }
     var mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
     var history = [];
+
+    // Magnet centers are measured once (and re-measured only on resize/scroll,
+    // rAF-throttled) instead of every frame — a continuous getBoundingClientRect
+    // per button at 60fps forces layout on every tick for no reason, and once a
+    // button carries its own pull transform, re-reading its rect mid-animation
+    // feeds that transform back into the next frame's calculation.
     var magnets = Array.prototype.slice.call(document.querySelectorAll('.magnetic'));
+    var magnetRects = [];
+    function cacheMagnetRects() {
+      magnetRects = magnets.map(function (btn) {
+        var r = btn.getBoundingClientRect();
+        return { el: btn, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      });
+    }
+    cacheMagnetRects();
+    setTimeout(cacheMagnetRects, 400); // re-measure once webfonts have settled
+    var rectsDirty = false;
+    function scheduleRectRefresh() {
+      if (rectsDirty) return;
+      rectsDirty = true;
+      requestAnimationFrame(function () { cacheMagnetRects(); rectsDirty = false; });
+    }
+    window.addEventListener('resize', scheduleRectRefresh);
+    window.addEventListener('scroll', scheduleRectRefresh, { passive: true });
 
     window.addEventListener('pointermove', function (e) {
       mx = e.clientX; my = e.clientY;
@@ -833,17 +867,20 @@ window.EL_SERVICES = [
         var p = history[idx * 2] || history[history.length - 1];
         if (p) el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)';
       });
-      magnets.forEach(function (btn) {
-        var r = btn.getBoundingClientRect();
-        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        var dx = mx - cx, dy = my - cy;
+      if (orbitsEl) {
+        var px = (mx / window.innerWidth - 0.5) * 2;
+        var py = (my / window.innerHeight - 0.5) * 2;
+        orbitsEl.style.transform = 'translateY(-50%) translate(' + (px * -12) + 'px,' + (py * -9) + 'px)';
+      }
+      magnetRects.forEach(function (m) {
+        var dx = mx - m.cx, dy = my - m.cy;
         var dist = Math.hypot(dx, dy);
         var radius = 75;
         if (dist < radius) {
           var pull = (1 - dist / radius) * 8;
-          btn.style.transform = 'translate(' + (dx / dist * pull || 0) + 'px,' + (dy / dist * pull || 0) + 'px)';
+          m.el.style.transform = 'translate(' + (dx / dist * pull || 0) + 'px,' + (dy / dist * pull || 0) + 'px)';
         } else {
-          btn.style.transform = 'translate(0,0)';
+          m.el.style.transform = 'translate(0,0)';
         }
       });
       requestAnimationFrame(loop);
@@ -960,6 +997,22 @@ window.EL_SERVICES = [
   section.addEventListener('mouseenter', function () { clearInterval(timer); });
   section.addEventListener('mouseleave', function () { restartTimer(); });
 
+  // Touch swipe — custom cursor and magnetism are desktop-only, so this is
+  // the mobile-specific way to move through the orbit besides tapping a node.
+  var touchStartX = null;
+  var diagram = document.querySelector('.orbit-diagram');
+  diagram.addEventListener('touchstart', function (e) {
+    clearInterval(timer);
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  diagram.addEventListener('touchend', function (e) {
+    if (touchStartX === null) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 40) goTo(cur + (dx < 0 ? 1 : -1), true);
+    else restartTimer();
+  }, { passive: true });
+
   goTo(0, false);
   restartTimer();
 })();
@@ -1061,7 +1114,12 @@ window.EL_SERVICES = [
     const uMouse = gl.getUniformLocation(prog, 'u_mouse');
     const uMotion = gl.getUniformLocation(prog, 'u_motion');
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Internal render resolution is deliberately below the CSS/device pixel
+    // size — the canvas is stretched back up by the GPU on composite. The
+    // field is soft and noise-based, so the resampling is invisible, but it
+    // cuts fragment-shader fill cost roughly in half on high-DPI displays.
+    const renderScale = 0.72;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * renderScale;
     const mouse = { x: 0, y: 0 };
     const mouseEased = { x: 0, y: 0 };
 
@@ -1096,7 +1154,11 @@ window.EL_SERVICES = [
     if (reduceMotion) {
       draw(0);
     } else {
-      (function loop(t) { draw(t); requestAnimationFrame(loop); })(0);
+      // Belt-and-suspenders alongside the browser's own rAF throttling in
+      // background tabs: skip the draw call outright when hidden.
+      let visible = document.visibilityState === 'visible';
+      document.addEventListener('visibilitychange', () => { visible = document.visibilityState === 'visible'; });
+      (function loop(t) { if (visible) draw(t); requestAnimationFrame(loop); })(0);
     }
   })();
 </script>
