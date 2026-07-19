@@ -226,26 +226,85 @@
   .why-list li { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.9rem; color: rgba(244,239,249,0.78); line-height: 1.6; }
   .why-list li::before { content: ''; display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 5px 1px rgba(155,111,212,0.6); margin-top: 0.55rem; flex-shrink: 0; }
 
-  /* FAQ — etched rows, no cards */
-  .faq-list { margin-top: 3.5rem; max-width: 680px; }
-  .faq-item { position: relative; border-top: 0.5px solid var(--border-subtle); }
-  .faq-item:last-child { border-bottom: 0.5px solid var(--border-subtle); }
-  .faq-item::before { content: ''; position: absolute; left: -1rem; top: 0; bottom: 0; width: 2px; background: var(--amethyst-light); transform: scaleY(0); transform-origin: top; transition: transform 0.4s cubic-bezier(.16,1,.3,1); }
-  .faq-item.open::before { transform: scaleY(1); }
-  .faq-q {
-    display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 1.5rem 0;
-    cursor: pointer; user-select: none; font-size: 0.95rem; font-weight: 500; color: var(--mist);
-    background: none; border: none; width: 100%; text-align: left; font-family: var(--font-body);
+  /* CHATBOT — floating guide, replaces the static FAQ list */
+  #chatbot { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 500; }
+
+  #chat-launcher {
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(196,164,238,0.4);
+    background: rgba(19,15,28,0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: var(--amethyst-light); cursor: pointer; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 24px rgba(155,111,212,0.35);
+    animation: chat-launcher-in 0.6s cubic-bezier(.16,1,.3,1) both, chat-launcher-pulse 3.2s ease-in-out 0.6s infinite;
+    transition: transform 0.25s cubic-bezier(.16,1,.3,1), border-color 0.25s;
   }
-  .faq-q:hover { color: var(--amethyst-pale); }
-  .faq-icon { width: 18px; height: 18px; flex-shrink: 0; position: relative; color: var(--amethyst-light); transition: color 0.3s; }
-  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; background: currentColor; border-radius: 1px; transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.3s; }
-  .faq-icon::before { width: 12px; height: 1px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-  .faq-icon::after  { width: 1px; height: 12px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-  .faq-item.open .faq-icon::after { transform: translate(-50%,-50%) scaleY(0) rotate(90deg); opacity: 0; }
-  .faq-item.open .faq-icon::before { transform: translate(-50%,-50%) rotate(180deg); }
-  .faq-a { font-size: 0.875rem; color: var(--text-muted); line-height: 1.8; overflow: hidden; max-height: 0; transition: max-height 0.4s cubic-bezier(.16,1,.3,1), padding-bottom 0.3s; }
-  .faq-item.open .faq-a { max-height: 220px; padding-bottom: 1.5rem; }
+  #chat-launcher:hover { border-color: var(--amethyst-light); transform: scale(1.06); }
+  #chat-launcher svg { width: 26px; height: 26px; transition: transform 0.4s cubic-bezier(.16,1,.3,1); }
+  #chat-launcher.is-open svg { transform: rotate(135deg); }
+  @keyframes chat-launcher-in { from { opacity: 0; transform: scale(0.4) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes chat-launcher-pulse { 0%, 100% { box-shadow: 0 0 24px rgba(155,111,212,0.35); } 50% { box-shadow: 0 0 34px rgba(155,111,212,0.6); } }
+
+  .chat-launcher-badge {
+    position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--online); border: 2px solid var(--void); animation: pulse 2.2s ease-in-out infinite;
+  }
+
+  #chat-panel {
+    position: absolute; right: 0; bottom: 72px; width: min(360px, calc(100vw - 2.5rem));
+    height: min(520px, calc(100vh - 8rem)); display: flex; flex-direction: column;
+    background: rgba(10,8,18,0.94); border: 1px solid var(--border-subtle); border-radius: 10px;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 24px 60px -12px rgba(0,0,0,0.6), 0 0 40px rgba(155,111,212,0.15);
+    transform-origin: bottom right;
+    opacity: 0; transform: scale(0.85) translateY(16px); pointer-events: none;
+    transition: opacity 0.32s cubic-bezier(.16,1,.3,1), transform 0.38s cubic-bezier(.34,1.56,.64,1);
+  }
+  #chat-panel.open { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+
+  .chat-header { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+  .chat-avatar { width: 30px; height: 30px; flex-shrink: 0; }
+  .chat-avatar svg { width: 100%; height: 100%; }
+  .chat-header-text { flex: 1; min-width: 0; }
+  .chat-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--mist); }
+  .chat-status { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; color: rgba(244,239,249,0.45); display: flex; align-items: center; gap: 0.4rem; margin-top: 0.15rem; }
+  .chat-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--online); box-shadow: 0 0 6px 1px rgba(74,222,128,0.7); animation: pulse 2.2s ease-in-out infinite; }
+  .chat-close { background: none; border: none; color: rgba(244,239,249,0.5); font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0.2rem 0.4rem; transition: color 0.2s; }
+  .chat-close:hover { color: var(--mist); }
+
+  .chat-body { flex: 1; overflow-y: auto; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .chat-row { display: flex; }
+  .chat-row.user { justify-content: flex-end; }
+  .chat-row.bot { justify-content: flex-start; }
+  .chat-bubble {
+    max-width: 82%; padding: 0.65rem 0.9rem; font-size: 0.85rem; line-height: 1.55; border-radius: 12px;
+    animation: bubble-in 0.4s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .chat-bubble.user { background: linear-gradient(135deg, var(--amethyst), var(--amethyst-deep)); color: var(--mist); border-bottom-right-radius: 3px; }
+  .chat-bubble.bot { background: rgba(196,164,238,0.08); border: 1px solid var(--border-subtle); color: rgba(244,239,249,0.85); border-bottom-left-radius: 3px; }
+  @keyframes bubble-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .chat-bubble.typing { display: flex; gap: 0.3rem; padding: 0.8rem 1rem; align-items: center; }
+  .chat-bubble.typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--amethyst-light); animation: typing-bounce 1.1s ease-in-out infinite; }
+  .chat-bubble.typing span:nth-child(2) { animation-delay: 0.15s; }
+  .chat-bubble.typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typing-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+  .chat-chips { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.2rem; animation: bubble-in 0.4s cubic-bezier(.34,1.56,.64,1) both; }
+  .chat-chip {
+    font-family: var(--font-body); font-size: 0.8rem; text-align: left; padding: 0.55rem 0.85rem;
+    background: rgba(244,239,249,0.03); border: 1px solid var(--border-subtle); border-radius: 16px;
+    color: var(--amethyst-pale); cursor: pointer; transition: border-color 0.25s, background 0.25s, transform 0.2s;
+  }
+  .chat-chip:hover { border-color: var(--amethyst-light); background: rgba(196,164,238,0.08); transform: translateX(2px); }
+
+  .chat-footer { padding: 0.85rem 1.1rem; border-top: 1px solid var(--border-subtle); flex-shrink: 0; }
+  .chat-footer a { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--amethyst-light); text-decoration: none; }
+  .chat-footer a:hover { color: var(--mist); }
+
+  @media (max-width: 480px) {
+    #chatbot { right: 1rem; bottom: 1rem; }
+    #chat-panel { width: calc(100vw - 2rem); height: min(70vh, 560px); bottom: 70px; }
+  }
 
   /* CTA / CONTACT — underline fields, no boxed inputs */
   #contact { text-align: center; padding: 7rem 2rem; }
@@ -325,6 +384,10 @@
     .stat-num { transition-duration: 0.01s !important; }
     .ticker-inner { animation: none !important; }
     canvas#nebula, #orbits { transition: none !important; }
+    #chat-launcher, .chat-launcher-badge, .chat-status-dot { animation: none !important; }
+    .chat-bubble, .chat-chips { animation: none !important; }
+    .chat-bubble.typing span { animation: none !important; opacity: 0.7; }
+    #chat-panel { transition: opacity 0.2s ease !important; transform: none !important; }
   }
 
   #toast {
@@ -518,63 +581,7 @@
   </div>
 </section>
 
-<section id="faq" class="tone-b">
-  <div class="eyebrow kinetic">Questions</div>
-  <h2 class="section-title kinetic kinetic-2">Everything you might<br>want to <em>know</em></h2>
-  <div class="faq-list">
-
-    <div class="faq-item">
-      <button class="faq-q">
-        How quickly can we get started?
-        <span class="faq-icon"></span>
-      </button>
-      <div class="faq-a">Most engagements kick off within a week of our discovery call. We scope fast, build fast, and aim to have something live in your business within two weeks of alignment — not months.</div>
-    </div>
-
-    <div class="faq-item">
-      <button class="faq-q">
-        Do I need to be technical to work with you?
-        <span class="faq-icon"></span>
-      </button>
-      <div class="faq-a">Not at all. We handle every layer — strategy, build, and integration. You describe the business problem, we figure out the AI solution. No jargon, no technical overhead on your end.</div>
-    </div>
-
-    <div class="faq-item">
-      <button class="faq-q">
-        What does an engagement typically cost?
-        <span class="faq-icon"></span>
-      </button>
-      <div class="faq-a">Every project is scoped to your specific needs, so we don't publish fixed prices. What we can promise: no bloated retainers, no surprise invoices. We'll give you a clear number after our first call — before you commit to anything.</div>
-    </div>
-
-    <div class="faq-item">
-      <button class="faq-q">
-        Will this work for my industry?
-        <span class="faq-icon"></span>
-      </button>
-      <div class="faq-a">AI works wherever there's repetition, communication, or data — which means most industries. Whether you're in e-commerce, professional services, real estate, or SaaS, we'll map the right solution to your specific workflow.</div>
-    </div>
-
-    <div class="faq-item">
-      <button class="faq-q">
-        Do you replace our existing tools or work alongside them?
-        <span class="faq-icon"></span>
-      </button>
-      <div class="faq-a">We integrate into what you already use. CRM, helpdesk, website, communication tools — we build around your stack, not instead of it. No ripping and replacing what already works.</div>
-    </div>
-
-    <div class="faq-item">
-      <button class="faq-q">
-        What happens after launch?
-        <span class="faq-icon"></span>
-      </button>
-      <div class="faq-a">We stay on. AI systems improve with use and feedback, and we monitor, tune, and iterate post-launch so your results compound over time rather than plateau on day one.</div>
-    </div>
-
-  </div>
-</section>
-
-<section id="contact" class="tone-a">
+<section id="contact" class="tone-b">
   <div class="eyebrow kinetic">Get Started</div>
   <h2 class="section-title kinetic kinetic-2">Ready to grow with <em>AI?</em></h2>
   <p class="cta-sub">Drop your email and we'll reach out to schedule a free discovery call — no pressure, no pitch deck.</p>
@@ -597,17 +604,6 @@
   <p id="form-msg" style="margin-top:1rem;font-size:0.85rem;min-height:1.2em;"></p>
   <p class="contact-email">Or reach us directly at <a href="mailto:everloomlabs@gmail.com">everloomlabs@gmail.com</a></p>
 </section>
-
-<script>
-  document.querySelectorAll('.faq-q').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.closest('.faq-item');
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-      if (!isOpen) item.classList.add('open');
-    });
-  });
-</script>
 
 <script>
   window.submitLead = async function() {
@@ -667,6 +663,130 @@
   })();
 </script>
 
+<script>
+  // Chat-widget guide — same six fixed Q&A pairs the old FAQ section had,
+  // presented as a conversation: typing indicator, staggered bubbles, a
+  // typewriter reveal on the bot's answers, chips to re-ask anything.
+  (function () {
+    var QA = [
+      { q: "How quickly can we get started?", a: "Most engagements kick off within a week of our discovery call. We scope fast, build fast, and aim to have something live in your business within two weeks of alignment — not months." },
+      { q: "Do I need to be technical to work with you?", a: "Not at all. We handle every layer — strategy, build, and integration. You describe the business problem, we figure out the AI solution. No jargon, no technical overhead on your end." },
+      { q: "What does an engagement typically cost?", a: "Every project is scoped to your specific needs, so we don't publish fixed prices. What we can promise: no bloated retainers, no surprise invoices. We'll give you a clear number after our first call — before you commit to anything." },
+      { q: "Will this work for my industry?", a: "AI works wherever there's repetition, communication, or data — which means most industries. Whether you're in e-commerce, professional services, real estate, or SaaS, we'll map the right solution to your specific workflow." },
+      { q: "Do you replace our existing tools or work alongside them?", a: "We integrate into what you already use. CRM, helpdesk, website, communication tools — we build around your stack, not instead of it. No ripping and replacing what already works." },
+      { q: "What happens after launch?", a: "We stay on. AI systems improve with use and feedback, and we monitor, tune, and iterate post-launch so your results compound over time rather than plateau on day one." }
+    ];
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var launcher = document.getElementById('chat-launcher');
+    var panel = document.getElementById('chat-panel');
+    var body = document.getElementById('chat-body');
+    var closeBtn = document.getElementById('chat-close');
+    var badge = document.getElementById('chat-badge');
+    var cta = document.getElementById('chat-cta');
+
+    var opened = false, greeted = false, busy = false;
+
+    function scrollToBottom() { body.scrollTop = body.scrollHeight; }
+
+    function addBubble(role, text, typewriter) {
+      var row = document.createElement('div');
+      row.className = 'chat-row ' + role;
+      var bubble = document.createElement('div');
+      bubble.className = 'chat-bubble ' + role;
+      row.appendChild(bubble);
+      body.appendChild(row);
+      scrollToBottom();
+      if (typewriter && !reduceMotion) {
+        var i = 0;
+        (function type() {
+          bubble.textContent = text.slice(0, i);
+          i++;
+          scrollToBottom();
+          if (i <= text.length) setTimeout(type, 12);
+        })();
+      } else {
+        bubble.textContent = text;
+      }
+      return bubble;
+    }
+
+    function addTyping() {
+      var row = document.createElement('div');
+      row.className = 'chat-row bot';
+      var bubble = document.createElement('div');
+      bubble.className = 'chat-bubble bot typing';
+      bubble.innerHTML = '<span></span><span></span><span></span>';
+      row.appendChild(bubble);
+      body.appendChild(row);
+      scrollToBottom();
+      return row;
+    }
+
+    function renderChips() {
+      var wrap = document.createElement('div');
+      wrap.className = 'chat-chips';
+      QA.forEach(function (item) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chat-chip';
+        chip.textContent = item.q;
+        chip.addEventListener('click', function () { askQuestion(item, wrap); });
+        wrap.appendChild(chip);
+      });
+      body.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    function askQuestion(item, chipsWrap) {
+      if (busy) return;
+      busy = true;
+      if (chipsWrap && chipsWrap.parentNode) chipsWrap.remove();
+      addBubble('user', item.q, false);
+      var typingRow = addTyping();
+      var thinkDelay = reduceMotion ? 120 : 550 + Math.random() * 500;
+      setTimeout(function () {
+        typingRow.remove();
+        addBubble('bot', item.a, true);
+        var typeDuration = reduceMotion ? 0 : item.a.length * 12 + 250;
+        setTimeout(function () { renderChips(); busy = false; }, typeDuration);
+      }, thinkDelay);
+    }
+
+    function greet() {
+      if (greeted) return;
+      greeted = true;
+      var typingRow = addTyping();
+      setTimeout(function () {
+        typingRow.remove();
+        var greeting = "Hi — I'm the Everloom guide. Ask me anything.";
+        addBubble('bot', greeting, true);
+        var typeDuration = reduceMotion ? 0 : greeting.length * 12 + 250;
+        setTimeout(renderChips, typeDuration);
+      }, reduceMotion ? 100 : 650);
+    }
+
+    function openPanel() {
+      opened = true;
+      panel.classList.add('open');
+      launcher.classList.add('is-open');
+      launcher.setAttribute('aria-expanded', 'true');
+      badge.style.display = 'none';
+      greet();
+    }
+    function closePanel() {
+      opened = false;
+      panel.classList.remove('open');
+      launcher.classList.remove('is-open');
+      launcher.setAttribute('aria-expanded', 'false');
+    }
+
+    launcher.addEventListener('click', function () { opened ? closePanel() : openPanel(); });
+    closeBtn.addEventListener('click', closePanel);
+    cta.addEventListener('click', closePanel);
+  })();
+</script>
+
 <footer>
   <div class="footer-logo">
     <img src="assets/everloom_labs_transparent.svg" alt="" class="footer-logo-img" />
@@ -681,6 +801,38 @@
   </div>
 </footer>
 <div id="toast">Message sent — we'll be in touch shortly.</div>
+
+<div id="chatbot">
+  <button id="chat-launcher" aria-label="Open chat" aria-expanded="false">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.75" transform="rotate(20 20 20)"/>
+      <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" transform="rotate(90 20 20)"/>
+      <circle cx="20" cy="20" r="2.6" fill="currentColor"/>
+    </svg>
+    <span class="chat-launcher-badge" id="chat-badge"></span>
+  </button>
+
+  <div id="chat-panel" role="dialog" aria-label="Everloom Labs chat">
+    <div class="chat-header">
+      <div class="chat-avatar">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="#c4a4ee" stroke-width="1.4" opacity="0.75" transform="rotate(20 20 20)"/>
+          <ellipse cx="20" cy="20" rx="10" ry="15" fill="none" stroke="#9b6fd4" stroke-width="1.4" opacity="0.6" transform="rotate(90 20 20)"/>
+          <circle cx="20" cy="20" r="2.6" fill="#9b6fd4"/>
+        </svg>
+      </div>
+      <div class="chat-header-text">
+        <div class="chat-title">Everloom Guide</div>
+        <div class="chat-status"><span class="chat-status-dot"></span>Online</div>
+      </div>
+      <button class="chat-close" id="chat-close" aria-label="Close chat">&times;</button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chat-footer">
+      <a href="#contact" id="chat-cta">Have another question? Talk to us &rarr;</a>
+    </div>
+  </div>
+</div>
 
 <script>
 window.EL_SERVICES = [
@@ -887,7 +1039,7 @@ window.EL_SERVICES = [
     window.addEventListener('pointermove', function (e) {
       mx = e.clientX; my = e.clientY;
       dot.style.transform = 'translate(' + mx + 'px,' + my + 'px) translate(-50%,-50%)';
-      var overBtn = e.target.closest && e.target.closest('.btn, .orbit-hit, .spark, .spark-hit, .orbit-btn, .magnetic');
+      var overBtn = e.target.closest && e.target.closest('.btn, .orbit-hit, .spark, .spark-hit, .orbit-btn, .magnetic, #chat-launcher, .chat-chip, .chat-close');
       ring.classList.toggle('magnet', !!overBtn);
     }, { passive: true });
 
