@@ -2,7 +2,7 @@
   "name": "everloom-labs-website",
   "version": "1.0.0",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "dependencies": {
     "nodemailer": "^6.9.16"
